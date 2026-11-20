@@ -50,9 +50,17 @@ export default defineConfig({
   },
 
   projects: [
+      /* Runs first, once, for the whole run. */
+    { name: 'setup', testMatch: /.*\.setup\.ts$/ },
+
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+       /* Without this, auth.setup.ts also runs as an ordinary chromium test and
+         registers a second user for nothing. testDir is './tests' and the setup
+         file lives under it - matching is opt-out, not opt-in. */
+      testIgnore: /.*\.setup\.ts$/,
     },
     /* Firefox + WebKit arrive in Week 5 with the cross-browser strategy. */
   ],
