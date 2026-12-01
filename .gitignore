@@ -7,3 +7,5 @@ blob-report/
 allure-results/
 allure-report/
 *.log
+# Saved auth artifacts. storage-state.json holds a LIVE session cookie. 
+.auth/
