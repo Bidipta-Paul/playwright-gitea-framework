@@ -1,13 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
-import dotenv from 'dotenv';
+import { config as env } from './src/utils/config';
 
-/* Load .env before the config object is built, so BASE_URL etc. are available. */
-dotenv.config();
 
 /**
  * Week 1 config. This file grows every week:
- *   W2 — multiple projects/environments, global setup
- *   W3 — storage-state auth, sharding
+ *   W2 — multiple projects/environments, global setup, storage-state auth, pre-environment config 
+ *   W3 — sharding
  *   W5 — more browsers, visual snapshots
  *   W8 — CI reporters (blob + Allure), matrix-aware settings
  */
@@ -18,14 +16,14 @@ export default defineConfig({
   fullyParallel: true,
 
   /* Fail the build if someone left test.only in the code. */
-  forbidOnly: !!process.env.CI,
+  forbidOnly: env.name === 'ci',
 
   /* Retries exist to survive infrastructure noise, NOT to hide real flake.
      See docs/flake-policy.md (Week 5) — every retry that passes gets investigated. */
-  retries: process.env.CI ? 2 : 0,
+  retries: env.retries,
 
   /* One worker in CI for stable timings; local machines can use all cores. */
-  workers: process.env.CI ? 1 : undefined,
+  workers: env.workers,
 
   reporter: [
     ['list'],
@@ -37,11 +35,12 @@ export default defineConfig({
   expect: { timeout: 7_000 },
 
   use: {
-    baseURL: process.env.BASE_URL ?? 'http://localhost:3000',
+    baseURL: env.baseURL,
 
-    /* Evidence on failure. The trace is the single most useful artifact
-       in a Playwright interview — learn to read it. */
-    trace: 'retain-on-failure',
+    /* CI keeps the first-retry trace, which is the one that explains a flake.
+       Locally, any failure is worth a trace because you're watching it happen. */
+    trace: env.name === 'ci' ? 'on-first-retry' : 'retain-on-failure',
+
     video: 'retain-on-failure',
     screenshot: 'only-on-failure',
 
@@ -49,19 +48,28 @@ export default defineConfig({
     navigationTimeout: 20_000,
   },
 
-  projects: [
-      /* Runs first, once, for the whole run. */
+    projects: [
+    /* Runs first, once, for the whole run. */
     { name: 'setup', testMatch: /.*\.setup\.ts$/ },
 
     {
-      name: 'chromium',
+      /* `local-chromium` or `ci-chromium`, so the HTML report says which
+         environment produced it. Only ONE browser project exists per run, so
+         `npx playwright test` with no --project does the right thing instead of
+         running every environment twice.
+
+         In W5 this becomes a .map over browsers:
+           ...['chromium', 'firefox', 'webkit'].map(b => ({
+             name: `${env.name}-${b}`, use: { ...devices[...] }, ...
+           })) */
+      name: `${env.name}-chromium`,
       use: { ...devices['Desktop Chrome'] },
       dependencies: ['setup'],
-       /* Without this, auth.setup.ts also runs as an ordinary chromium test and
-         registers a second user for nothing. testDir is './tests' and the setup
-         file lives under it - matching is opt-out, not opt-in. */
+      /* Without this, auth.setup.ts also runs as an ordinary test and registers
+         a second user for nothing. testDir is './tests' and the setup file
+         lives under it — matching is opt-out, not opt-in. */
       testIgnore: /.*\.setup\.ts$/,
     },
-    /* Firefox + WebKit arrive in Week 5 with the cross-browser strategy. */
   ],
+
 });

@@ -41,8 +41,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
       if (!fs.existsSync(AUTH_USER_FILE)) {
         throw new Error(
           `No saved auth user at ${AUTH_USER_FILE}.\n` +
-            `The 'setup' project writes it. If you ran a single file with ` +
-            `--project=chromium you skipped the dependency - drop the flag.`,
+                    `The 'setup' project writes it. If you passed an explicit --project you ` +
+          `may have skipped that dependency — drop the flag and let the config resolve it.`,
         );
       }
       const user = JSON.parse(fs.readFileSync(AUTH_USER_FILE, 'utf8')) as TestUser;
