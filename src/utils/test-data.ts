@@ -20,13 +20,6 @@ export interface TestUser {
   password: string;
 }
 
-/** An existing user for repeatable valid logins. */
-export const EXISTING_USER: TestUser = {
-  username: 'bidipta',
-  email: 'biqa_2234@example.com',
-  password: 'TestPassw0rd!2026',
-};
-
 /** A fresh Gitea-legal user. Usernames: alphanumeric, dash, underscore, dot. */
 export function newUser(): TestUser {
   const id = uniqueSuffix();

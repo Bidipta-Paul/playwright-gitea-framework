@@ -1,5 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
-import { EXISTING_USER, TestUser } from '../utils/test-data'; 
+import { type TestUser } from '../utils/test-data'; 
 
 
 export  class LoginPage{
@@ -20,13 +20,13 @@ export  class LoginPage{
         await this.page.goto('/user/login');
     } 
 
-    async login(user: TestUser = EXISTING_USER) :Promise<void> {
+    async login(user: Pick<TestUser, 'username' | 'password'>): Promise<void> {
         await this.usernameInput.fill(user.username);
         await this.passwordInput.fill(user.password);
         await this.loginButton.click();
     }
      
-    async LoggedIn(user: TestUser = EXISTING_USER): Promise<void> {
+    async LoggedIn(user: Pick<TestUser, 'username' | 'password'>): Promise<void> {
         await this.goto();
         await this.login(user);
     }

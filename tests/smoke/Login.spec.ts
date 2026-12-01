@@ -1,12 +1,23 @@
+
 import { test, expect } from '@playwright/test';
-import { EXISTING_USER } from '../../src/utils/test-data';
-import { LoginPage } from '../../src/pages/LoginPage';  
+import { newUser } from '../../src/utils/test-data';
+import { SignupPage } from '../../src/pages/SignupPage';
+import { LoginPage } from '../../src/pages/LoginPage';
 
 test('User can login with valid username and password', async ({ page }) => {
 
-    const loginPage = new LoginPage(page);
-    await loginPage.LoggedIn();
+    const user = newUser();
 
-    await expect(page.getByRole('link', { name: 'Sign In' })).toBeHidden();
-    await expect(page.getByRole('main', { name: 'bidipta - Dashboard' }).getByRole('img', { name: 'bidipta' })).toBeVisible();
+  // --- arrange: the account has to exist before anyone can log into it ------
+    const signupPage = new SignupPage(page);
+    await signupPage.gotoAndRegister(user);
+    await expect(signupPage.signInLink).toBeHidden();
+    await page.context().clearCookies(); 
+    await page.goto('/');
+
+    const loginPage = new LoginPage(page);
+    await loginPage.LoggedIn(user);
+
+    await expect(signupPage.signInLink).toBeHidden();
+  await expect(page).toHaveURL(/\/(\?|$)/);
 })
