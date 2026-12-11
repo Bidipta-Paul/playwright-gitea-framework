@@ -16,7 +16,7 @@ test('User can login with valid username and password', async ({ page }) => {
     await page.goto('/');
 
     const loginPage = new LoginPage(page);
-    await loginPage.LoggedIn(user);
+    await loginPage.gotoAndLogin(user);
 
     await expect(signupPage.signInLink).toBeHidden();
   await expect(page).toHaveURL(/\/(\?|$)/);

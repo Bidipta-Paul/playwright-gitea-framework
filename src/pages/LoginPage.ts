@@ -26,7 +26,8 @@ export  class LoginPage{
         await this.loginButton.click();
     }
      
-    async LoggedIn(user: Pick<TestUser, 'username' | 'password'>): Promise<void> {
+    /** Navigates to the login page and submits the form. Not a state check. */
+    async gotoAndLogin(user: Pick<TestUser, 'username' | 'password'>): Promise<void> {
         await this.goto();
         await this.login(user);
     }

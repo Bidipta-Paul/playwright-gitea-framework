@@ -38,7 +38,7 @@ setup('create the run-scoped user and save its signed-in state', async ({ page, 
   // 3. ...and earn one through the login form instead, so the state we freeze
   //    is a product of the path real users take.
   const loginPage = new LoginPage(page);
-  await loginPage.LoggedIn(user);
+  await loginPage.gotoAndLogin(user);
   await expect(signupPage.signInLink).toBeHidden();
 
   // 4. freeze the cookie jar to disk. Everything downstream just loads this.
