@@ -12,7 +12,8 @@
     "gitea:start": "powershell -ExecutionPolicy Bypass -File scripts/gitea.ps1 start",
     "gitea:stop": "powershell -ExecutionPolicy Bypass -File scripts/gitea.ps1 stop",
     "gitea:status": "powershell -ExecutionPolicy Bypass -File scripts/gitea.ps1 status",
-    "test:ui": "playwright test --ui"
+    "test:ui": "playwright test --ui",
+    "gitea:reset": "powershell -ExecutionPolicy Bypass -File scripts/gitea.ps1 reset"
   },
   "author": "Bidipta",
   "license": "MIT",
