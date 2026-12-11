@@ -23,7 +23,6 @@ $Version = '28.3.0'
 $Port = 3000
 $BaseUrl = "http://localhost:$Port"
 $AdminUser = 'qaadmin'
-$AdminPassword = 'QaAdmin#2026'
 $AdminEmail = 'qaadmin@example.com'
 
 $GiteaHome = $env:GITEA_HOME
@@ -31,6 +30,22 @@ if ([string]::IsNullOrWhiteSpace($GiteaHome)) { $GiteaHome = Join-Path $HOME '.g
 $Exe = Join-Path $GiteaHome 'gitea.exe'
 $Ini = Join-Path $GiteaHome 'custom\conf\app.ini'
 $HomeFwd = $GiteaHome.Replace('\', '/')
+
+# The admin password lives only in .env (gitignored), never in this script.
+# PowerShell has no dotenv loader, so parse the one key we need ourselves.
+# Resolved lazily, inside setup only, so stop/status/reset still work on a
+# clone that has no .env yet.
+function Get-AdminPassword {
+    $envFile = Join-Path $PSScriptRoot '..\.env'
+    if (Test-Path $envFile) {
+        $match = Select-String -Path $envFile -Pattern '^\s*GITEA_ADMIN_PASSWORD=(.+)$' |
+                 Select-Object -First 1
+        if ($match) {
+            return ($match.Matches[0].Groups[1].Value.Trim() -replace '^["'']|["'']$', '')
+        }
+    }
+    throw "GITEA_ADMIN_PASSWORD is not set in .env. Copy .env.example to .env and set it, then re-run setup."
+}
 
 function Test-GiteaUp {
     try {
@@ -134,7 +149,7 @@ ROOT_PATH = $HomeFwd/log
 
     Write-Host "  creating admin user '$AdminUser'"
     try {
-        & $Exe admin user create --admin --username $AdminUser --password $AdminPassword `
+        & $Exe admin user create --admin --username $AdminUser --password (Get-AdminPassword) `
             --email $AdminEmail --must-change-password=false `
             --work-path $GiteaHome --config $Ini | Out-Null
     } catch {

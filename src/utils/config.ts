@@ -109,7 +109,9 @@ export const config = {
   /** The pre-seeded admin created by scripts/gitea.ps1 setup. */
   admin: {
     username: required('GITEA_ADMIN_USER', 'qaadmin'),
-    password: required('GITEA_ADMIN_PASSWORD', 'QaAdmin#2026'),
+    // No fallback on purpose. A default here would be a committed credential,
+    // and it would silently mask a missing .env instead of failing loudly.
+    password: required('GITEA_ADMIN_PASSWORD'),
   },
 } as const;
 
