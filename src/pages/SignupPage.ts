@@ -2,6 +2,18 @@ import { type Locator, type Page } from '@playwright/test';
 import { type TestUser } from '../utils/test-data';
 
 /**
+ * What the signup *form* accepts, as opposed to what a user *is*.
+ *
+ * `TestUser` has three fields. The form has four, because "Confirm Password"
+ * exists only to s not part of auser's identity.
+ *
+ * `confirmPassword` is optional, and `register()` defaults it to `password`.
+ * That is what lets signup.spec.ts and auth.setup.ts keep calling this with
+ * plain `TestUser` and no edits, while the validation tests can deliberately
+ * send a mismatched value.                                   */
+export type SignupFormInput = TestUser & { confirmPassword?: string }; 
+
+/**
  * Page object for Gitea's registration page.
  *
  * ─── WHY PAGE OBJECTS (the interview answer) ───────────────────────────────
@@ -60,16 +72,16 @@ export class SignupPage {
   }
 
   /** Fill the form and submit it. Does not assert the outcome — that's the test's job. */
-  async register(user: TestUser): Promise<void> {
+  async register(user: SignupFormInput): Promise<void> {
     await this.usernameInput.fill(user.username);
     await this.emailInput.fill(user.email);
     await this.passwordInput.fill(user.password);
-    await this.confirmPasswordInput.fill(user.password);
+    await this.confirmPasswordInput.fill(user.confirmPassword ?? user.password);
     await this.submitButton.click();
   }
 
   /** Convenience: go to the page and register in one call. */
-  async gotoAndRegister(user: TestUser): Promise<void> {
+  async gotoAndRegister(user: SignupFormInput): Promise<void> {
     await this.goto();
     await this.register(user);
   }
@@ -82,5 +94,24 @@ export class SignupPage {
    */
   get signInLink(): Locator {
     return this.page.getByRole('link', { name: 'Sign In' });
+  }
+
+    /**
+ * The flash block Gitea renders for every signup validation failure.
+ *
+ * A CSS class, which breaks this file's own role/label rule — and it is forced,
+ * not lazy: `[role="alert"]` matches ZERO elements here and the container has
+ * no accessible name, so there is no semantic locator to use. (That is also a
+ * real accessibility defect in Gitea: these errors are never announced to a
+ * screen reader.)
+ *
+ * Targets the container, not the inner text node, so `toContainText` can search
+ * its descendants. Returned as a Locator for the same reason as `signInLink`:
+ * a Locator re-resolves on every use so `expect` retries while the flash
+ * renders, whereas grabbing `.textContent()` into a string captures one moment
+ * and races the page.
+ */
+  get errorMessage(): Locator {
+    return this.page.locator('.flash-error');
   }
 }
